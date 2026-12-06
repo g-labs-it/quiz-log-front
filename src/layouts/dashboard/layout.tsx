@@ -13,6 +13,8 @@ import axiosInstance from 'src/utils/axios';
 import { useAuth } from 'src/auth';
 import { _notifications } from 'src/_mock';
 
+import { PoweredBy } from 'src/components/powered-by';
+
 import { NavMobile, NavDesktop } from './nav';
 import { _account } from '../nav-config-account';
 import { dashboardLayoutVars } from './css-vars';
@@ -190,7 +192,11 @@ export function DashboardLayout({
     );
   };
 
-  const renderFooter = () => null;
+  const renderFooter = () => (
+    <Box component="footer" sx={{ py: 3, px: 2 }}>
+      <PoweredBy />
+    </Box>
+  );
 
   const renderMain = () => <MainSection {...slotProps?.main}>{children}</MainSection>;
 

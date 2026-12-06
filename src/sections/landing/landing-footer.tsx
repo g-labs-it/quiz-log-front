@@ -8,6 +8,7 @@ import Container from '@mui/material/Container';
 import Typography from '@mui/material/Typography';
 
 import { Logo } from 'src/components/logo';
+import { PoweredBy } from 'src/components/powered-by';
 
 // ----------------------------------------------------------------------
 
@@ -56,8 +57,8 @@ export function LandingFooter({ onScrollToQuizzes, onScrollToFeatures }: Props) 
                 lineHeight: 1.6,
               }}
             >
-              The modern online examination and MCQ testing platform built for ambitious students and
-              passionate educators.
+              The modern online examination and MCQ testing platform built for ambitious students
+              and passionate educators.
             </Typography>
           </Box>
 
@@ -159,6 +160,16 @@ export function LandingFooter({ onScrollToQuizzes, onScrollToFeatures }: Props) 
             Empowering students with smart, simulated MCQ exams.
           </Typography>
         </Stack>
+
+        <PoweredBy
+          linkColor="#FDC745"
+          sx={{
+            mt: 3,
+            fontFamily: '"Plus Jakarta Sans", sans-serif',
+            color: 'rgba(255, 255, 255, 0.5)',
+            fontSize: '13px',
+          }}
+        />
       </Container>
     </Box>
   );
