@@ -10,6 +10,7 @@ import Typography from '@mui/material/Typography';
 import { RouterLink } from 'src/routes/components';
 
 import { Logo } from 'src/components/logo';
+import { PoweredBy } from 'src/components/powered-by';
 
 import { AuthContent } from './content';
 import { MainSection } from '../core/main-section';
@@ -55,7 +56,13 @@ export function AuthLayout({
           <Logo sx={{ width: 36, height: 36 }} />
           <Typography
             variant="h6"
-            sx={{ fontWeight: 800, color: 'text.primary', letterSpacing: 0.5, display: 'flex', alignItems: 'center' }}
+            sx={{
+              fontWeight: 800,
+              color: 'text.primary',
+              letterSpacing: 0.5,
+              display: 'flex',
+              alignItems: 'center',
+            }}
           >
             <Box component="span" sx={{ color: 'primary.main', fontWeight: 900 }}>
               mcq
@@ -91,7 +98,11 @@ export function AuthLayout({
     );
   };
 
-  const renderFooter = () => null;
+  const renderFooter = () => (
+    <Box component="footer" sx={{ py: 3, px: 2, position: 'relative' }}>
+      <PoweredBy />
+    </Box>
+  );
 
   const renderMain = () => (
     <MainSection
