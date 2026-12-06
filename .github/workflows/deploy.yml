@@ -1,0 +1,87 @@
+name: Frontend - Build & Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: frontend-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: "20"
+  WEB_DIR: /var/www/quiz-log/web
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint (if a lint script exists)
+        run: npm run lint --if-present
+
+      - name: Build
+        env:
+          # Set the repo/org variable API_URL, e.g. https://api.quizlog.lk
+          # Both names are passed so it works with Vite or Create React App.
+          VITE_API_URL: ${{ vars.API_URL }}
+          REACT_APP_API_URL: ${{ vars.API_URL }}
+        run: npm run build
+
+      - name: Find build folder
+        id: out
+        run: |
+          if [ -d dist ]; then echo "dir=dist" >> "$GITHUB_OUTPUT";
+          elif [ -d build ]; then echo "dir=build" >> "$GITHUB_OUTPUT";
+          else echo "No dist/ or build/ folder found" && exit 1; fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-build
+          path: ${{ steps.out.outputs.dir }}
+          retention-days: 7
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-build
+          path: web-build
+
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+
+      - name: Upload & activate release
+        run: |
+          RELEASE="$(date +%Y%m%d%H%M%S)-${GITHUB_SHA::7}"
+          TARGET="${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}"
+
+          rsync -az --delete web-build/ "$TARGET:${WEB_DIR}/releases/${RELEASE}/"
+
+          ssh "$TARGET" "WEB_DIR='${WEB_DIR}' RELEASE='${RELEASE}' bash -s" <<'EOS'
+          set -euo pipefail
+          ln -sfn "$WEB_DIR/releases/$RELEASE" "$WEB_DIR/current.tmp"
+          mv -Tf "$WEB_DIR/current.tmp" "$WEB_DIR/current"
+          cd "$WEB_DIR/releases" && ls -1t | tail -n +6 | xargs -r rm -rf
+          echo "Deployed $RELEASE"
+          EOS
